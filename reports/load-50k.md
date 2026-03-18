@@ -14,6 +14,7 @@ _Collez ici une capture d’écran du dashboard Grafana (http://localhost:3000/d
 
 _Décrivez ce que vous constatez lors de l’exécution du test (débit, latence, erreurs, comportement du système, etc.)._
 
-- 
-- 
-- 
+
+- débit : 26.934352 req/s 
+- latence : 399 ms
+- erreurs : no data 
