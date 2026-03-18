@@ -15,6 +15,7 @@ public class FilmDetailSnapshotTests
     [Fact]
     public async Task GetById_Returns_Complex_Film_Structure()
     {
+        //Arrange
         var substituteRepo = Substitute.For<IFilmRepository>();
         var director = new Director
         {
@@ -48,10 +49,13 @@ public class FilmDetailSnapshotTests
             ProductionCountry = new Country { Code = "US", Name = "États-Unis" }
         };
         substituteRepo.GetByIdAsync("film-abc-123").Returns(film);
+        
 
+        //Act
         var service = new FilmService(substituteRepo);
         var result = await service.GetByIdAsync("film-abc-123");
-
+        
+        //Assert
         Assert.NotNull(result);
         Assert.Equal("film-abc-123", result!.Id);
         Assert.Equal("Dune", result.Title);
