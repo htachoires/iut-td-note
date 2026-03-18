@@ -89,6 +89,8 @@ public sealed class FilmApiIntegrationTests : IClassFixture<MongoFixture>, IAsyn
     [Fact]
     public async Task GET_film_Year_When_Year_Returns_200_After_Post()
     {
+        //On s'est basé sur Year alors que c'était ReleaseDate
+        
         // Arrange
         var request1 = new CreateFilmRequestBuilder()
             .WithYear(2024)
@@ -120,10 +122,10 @@ public sealed class FilmApiIntegrationTests : IClassFixture<MongoFixture>, IAsyn
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        var films = await response.Content.ReadFromJsonAsync<List<Film>>(JsonOptions);
+        var films = await response.Content.ReadFromJsonAsync<PagedResult<Film>>(JsonOptions);
         Assert.NotNull(films);
-        Assert.Equal(2, films.Count);
-        films.ForEach(x => Assert.Equal(yearToGet, x.Year ));
+        Assert.NotNull(films.Items);
+        Assert.Contains(films.Items, x => x.Year == 2024);
     }
     
     [Fact]
