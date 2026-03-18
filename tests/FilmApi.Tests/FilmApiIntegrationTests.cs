@@ -42,18 +42,10 @@ public sealed class FilmApiIntegrationTests : IClassFixture<MongoFixture>, IAsyn
     public async Task POST_films_Returns_201_And_Film()
     {
         // Arrange
-        var director = new Director { Id = "d1", LastName = "Dupont", FirstName = "Jean", Nationality = "FR" };
-        var request = new CreateFilmRequest(
-            Title: "Mon Film",
-            Summary: "Résumé.",
-            Year: 2024,
-            DurationMinutes: 90,
-            ReleaseDate: null,
-            Director: director,
-            Genres: new List<Genre> { new() { Id = "g1", Name = "Drame" } },
-            Actors: new List<Actor>(),
-            ProductionCountry: new Country { Code = "FR", Name = "France" }
-        );
+        var request = new CreateFilmRequestBuilder()
+            .WithYear(2024)
+            .WithTitle("Mon Film")
+            .Build();
 
         // Act
         var response = await _client.PostAsJsonAsync("/films", request, JsonOptions);
@@ -71,18 +63,12 @@ public sealed class FilmApiIntegrationTests : IClassFixture<MongoFixture>, IAsyn
     public async Task GET_films_id_Returns_200_After_Post()
     {
         // Arrange
-        var director = new Director { Id = "d2", LastName = "Martin", FirstName = "Marie", Nationality = "FR" };
-        var request = new CreateFilmRequest(
-            "Film pour GET",
-            "Résumé GET",
-            2023,
-            100,
-            null,
-            director,
-            new List<Genre> { new() { Id = "g2", Name = "Comédie" } },
-            new List<Actor>(),
-            null
-        );
+        var director = new DirectorBuilder()
+            .WithLastName("Martin");
+        var request = new CreateFilmRequestBuilder()
+            .WithTitle("Film pour GET")
+            .WithDirector(director)
+            .Build();
         var postResponse = await _client.PostAsJsonAsync("/films", request, JsonOptions);
         postResponse.EnsureSuccessStatusCode();
         var created = await postResponse.Content.ReadFromJsonAsync<Film>(JsonOptions);
