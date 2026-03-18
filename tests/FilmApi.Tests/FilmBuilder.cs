@@ -4,9 +4,9 @@ namespace FilmApi.Tests;
 
 public class FilmBuilder
 {
-    private string _id = string.Empty;
-    private string _title = string.Empty;
-    private string _summary = "summary";
+    private string _id = "film1";
+    private string _title = "Dune";
+    private string _summary = "Un jeune duc...";
     private int _year = DateTime.UtcNow.Year;
     private int _durationMinutes = 1;
     private DateTime? _releaseDate = DateTime.UtcNow;
@@ -30,5 +30,29 @@ public class FilmBuilder
             Actors = _actors,
             ProductionCountry = _productionCountry
         };
+    }
+
+    public FilmBuilder WithId(string id)
+    {
+        _id = id;
+        return this;
+    }
+
+    public FilmBuilder WithTitle(string title)
+    {
+        _title = title;
+        return this;
+    }
+
+    public FilmBuilder WithYear(int year)
+    {
+        _year = year;
+        return this;
+    }
+
+    public FilmBuilder WithDirector(Director director)
+    {
+        _director = director;
+        return this;
     }
 }

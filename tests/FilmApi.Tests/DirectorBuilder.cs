@@ -21,4 +21,10 @@ public class DirectorBuilder
             BirthDate = _birthDate,
         };
     }
+
+    public DirectorBuilder WithLastName(string lastName)
+    {
+        _lastName = lastName;
+        return this;
+    }
 }
