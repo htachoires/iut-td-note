@@ -4,7 +4,6 @@ namespace FilmApi.Tests;
 
 public class CreateFilmRequestBuilder
 {
-    public string _id = "film1";
     public string _title = "Dune";
     public string _summary = "Un jeune duc...";
     public int _year = 2021;

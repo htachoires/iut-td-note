@@ -85,4 +85,68 @@ public sealed class FilmApiIntegrationTests : IClassFixture<MongoFixture>, IAsyn
         Assert.Equal("Film pour GET", film.Title);
         Assert.Equal("Martin", film.Director.LastName);
     }
+
+    [Fact]
+    public async Task GET_film_Year_When_Year_Returns_200_After_Post()
+    {
+        // Arrange
+        var request1 = new CreateFilmRequestBuilder()
+            .WithYear(2024)
+            .Build();
+        var request2 = new CreateFilmRequestBuilder()
+            .WithYear(2023)
+            .Build();
+        var request3 = new CreateFilmRequestBuilder()
+            .WithYear(2024)
+            .Build();
+
+        var postResponse1 = await _client.PostAsJsonAsync("/films", request1, JsonOptions);
+        postResponse1.EnsureSuccessStatusCode();
+        var created1 = await postResponse1.Content.ReadFromJsonAsync<Film>(JsonOptions);
+        Assert.NotNull(created1);
+        var postResponse2 = await _client.PostAsJsonAsync("/films", request2, JsonOptions);
+        postResponse2.EnsureSuccessStatusCode();
+        var created2 = await postResponse2.Content.ReadFromJsonAsync<Film>(JsonOptions);
+        Assert.NotNull(created2);
+        var postResponse3 = await _client.PostAsJsonAsync("/films", request3, JsonOptions);
+        postResponse3.EnsureSuccessStatusCode();
+        var created3 = await postResponse3.Content.ReadFromJsonAsync<Film>(JsonOptions);
+        Assert.NotNull(created3);
+
+        var yearToGet = 2024;
+
+        // Act
+        var response = await _client.GetAsync($"/films?releaseYear={yearToGet}");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var films = await response.Content.ReadFromJsonAsync<List<Film>>(JsonOptions);
+        Assert.NotNull(films);
+        Assert.Equal(2, films.Count);
+        films.ForEach(x => Assert.Equal(yearToGet, x.Year ));
+    }
+    
+    [Fact]
+    public async Task DELETE_films_id_Returns_200_After_Get()
+    {
+        // Arrange
+        var request = new CreateFilmRequestBuilder()
+            .WithYear(2024)
+            .WithTitle("Mon Film")
+            .Build();
+
+        var postResponse = await _client.PostAsJsonAsync("/films", request, JsonOptions);
+        postResponse.EnsureSuccessStatusCode();
+        var created = await postResponse.Content.ReadFromJsonAsync<Film>(JsonOptions);
+        Assert.NotNull(created);
+
+        var deleteResponse = await _client.DeleteAsync($"/films/{created.Id}");
+        deleteResponse.EnsureSuccessStatusCode();
+        
+        // Act
+        var getResponse = await _client.GetAsync($"/films/{created.Id}");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NotFound, getResponse.StatusCode);
+    }
 }

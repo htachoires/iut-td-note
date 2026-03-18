@@ -4,9 +4,9 @@ namespace FilmApi.Tests;
 
 public class FilmBuilder
 {
-    public String _id = "film1";
-    public String _title = "Dune";
-    public String _summary = "Un jeune duc...";
+    public string _id = "film1";
+    public string _title = "Dune";
+    public string _summary = "Un jeune duc...";
     public int _year = 2021;
     public int _durationMinutes = 155;
     public DateTime _releaseDate = new DateTime(2021, 9, 15);
@@ -32,12 +32,12 @@ public class FilmBuilder
         };
     }
 
-    public FilmBuilder WithId(String id)
+    public FilmBuilder WithId(string id)
     {
         _id = id;
         return this;
     }
-    public FilmBuilder WithTitle(String title)
+    public FilmBuilder WithTitle(string title)
     {
         _title = title;
         return this;

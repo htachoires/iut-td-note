@@ -8,7 +8,7 @@ _Collez ici une capture d’écran du dashboard Grafana (http://localhost:3000/d
 
 <!-- Remplacer par votre capture, ex. : ![Capture spike-500k](captures/spike-500k.png) -->
 
-![Capture spike-500k](captures/spike-500k.png)
+![load500k.png](captures/load500k.png)
 
 ## 2. Observations
 
