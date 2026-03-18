@@ -2,7 +2,6 @@ using FilmApi.Models;
 using FilmApi.Repositories;
 using FilmApi.Services;
 using NSubstitute;
-using Xunit;
 
 namespace FilmApi.Tests;
 

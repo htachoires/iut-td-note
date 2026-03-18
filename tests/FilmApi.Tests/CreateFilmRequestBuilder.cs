@@ -28,4 +28,10 @@ public class CreateFilmRequestBuilder
             ProductionCountry: _productionCountry
         );
     }
+
+    public CreateFilmRequestBuilder WithReleaseDate(DateTime releaseDate)
+    {
+        _releaseDate = releaseDate;
+        return this;
+    }
 }
