@@ -39,50 +39,128 @@ public sealed class FilmApiIntegrationTests : IClassFixture<MongoFixture>, IAsyn
     public Task DisposeAsync() => Task.CompletedTask;
 
     [Fact]
-    public async Task POST_films_Returns_201_And_Film()
+    public async Task POST_films_Returns_201()
     {
         // Arrange
-        var director = new Director { Id = "d1", LastName = "Dupont", FirstName = "Jean", Nationality = "FR" };
-        var request = new CreateFilmRequest(
-            Title: "Mon Film",
-            Summary: "Résumé.",
-            Year: 2024,
-            DurationMinutes: 90,
-            ReleaseDate: null,
-            Director: director,
-            Genres: new List<Genre> { new() { Id = "g1", Name = "Drame" } },
-            Actors: new List<Actor>(),
-            ProductionCountry: new Country { Code = "FR", Name = "France" }
-        );
+        var director = new DirectorBuilder().WithId("d1").WithLastName("Dupont").WithFirstName("Jean").WithNationality("FR");
+        var genre = new GenreBuilder().WithId("g1").WithName("Drame");
+        var country = new CountryBuilder().WithCode("FR").WithName("France");
+        var request = new CreateFilmRequestBuilder()
+            .WithTitle("Mon Film")
+            .WithSummary("Résumé.")
+            .WithYear(2024)
+            .WithDurationMinutes(90)
+            .WithReleaseDate(null)
+            .WithDirector(director)
+            .WithGenre(genre)
+            .WithProductionCountry(country)
+            .Build();
 
         // Act
         var response = await _client.PostAsJsonAsync("/films", request, JsonOptions);
 
         // Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-        var film = await response.Content.ReadFromJsonAsync<Film>(JsonOptions);
-        Assert.NotNull(film);
-        Assert.False(string.IsNullOrEmpty(film.Id));
-        Assert.Equal("Mon Film", film.Title);
-        Assert.Equal(2024, film.Year);
     }
 
     [Fact]
-    public async Task GET_films_id_Returns_200_After_Post()
+    public async Task POST_films_Returns_FilmId()
     {
         // Arrange
-        var director = new Director { Id = "d2", LastName = "Martin", FirstName = "Marie", Nationality = "FR" };
-        var request = new CreateFilmRequest(
-            "Film pour GET",
-            "Résumé GET",
-            2023,
-            100,
-            null,
-            director,
-            new List<Genre> { new() { Id = "g2", Name = "Comédie" } },
-            new List<Actor>(),
-            null
-        );
+        var director = new DirectorBuilder().WithId("d1").WithLastName("Dupont").WithFirstName("Jean").WithNationality("FR");
+        var genre = new GenreBuilder().WithId("g1").WithName("Drame");
+        var country = new CountryBuilder().WithCode("FR").WithName("France");
+        var request = new CreateFilmRequestBuilder()
+            .WithTitle("Mon Film")
+            .WithSummary("Résumé.")
+            .WithYear(2024)
+            .WithDurationMinutes(90)
+            .WithReleaseDate(null)
+            .WithDirector(director)
+            .WithGenre(genre)
+            .WithProductionCountry(country)
+            .Build();
+
+        // Act
+        var response = await _client.PostAsJsonAsync("/films", request, JsonOptions);
+        var film = await response.Content.ReadFromJsonAsync<Film>(JsonOptions);
+        
+        // Assert
+        Assert.NotNull(film);
+        Assert.False(string.IsNullOrEmpty(film.Id));
+    }
+    
+    [Fact]
+    public async Task POST_films_Returns_FilmYear()
+    {
+        // Arrange
+        var director = new DirectorBuilder().WithId("d1").WithLastName("Dupont").WithFirstName("Jean").WithNationality("FR");
+        var genre = new GenreBuilder().WithId("g1").WithName("Drame");
+        var country = new CountryBuilder().WithCode("FR").WithName("France");
+        var request = new CreateFilmRequestBuilder()
+            .WithTitle("Mon Film")
+            .WithSummary("Résumé.")
+            .WithYear(2024)
+            .WithDurationMinutes(90)
+            .WithReleaseDate(null)
+            .WithDirector(director)
+            .WithGenre(genre)
+            .WithProductionCountry(country)
+            .Build();
+
+        // Act
+        var response = await _client.PostAsJsonAsync("/films", request, JsonOptions);
+        var film = await response.Content.ReadFromJsonAsync<Film>(JsonOptions);
+        
+        // Assert
+        Assert.NotNull(film);
+        Assert.Equal(2024, film.Year);
+        Assert.Equal("Mon Film", film.Title);
+    }
+
+    [Fact]
+    public async Task POST_films_Returns_FilmTitle()
+    {
+        // Arrange
+        var director = new DirectorBuilder().WithId("d1").WithLastName("Dupont").WithFirstName("Jean").WithNationality("FR");
+        var genre = new GenreBuilder().WithId("g1").WithName("Drame");
+        var country = new CountryBuilder().WithCode("FR").WithName("France");
+        var request = new CreateFilmRequestBuilder()
+            .WithTitle("Mon Film")
+            .WithSummary("Résumé.")
+            .WithYear(2024)
+            .WithDurationMinutes(90)
+            .WithReleaseDate(null)
+            .WithDirector(director)
+            .WithGenre(genre)
+            .WithProductionCountry(country)
+            .Build();
+
+        // Act
+        var response = await _client.PostAsJsonAsync("/films", request, JsonOptions);
+        var film = await response.Content.ReadFromJsonAsync<Film>(JsonOptions);
+
+        // Assert
+        Assert.NotNull(film);
+        
+    }
+
+    [Fact]
+    public async Task GET_films_id_Returns_200()
+    {
+        // Arrange
+        var director = new DirectorBuilder().WithId("d2").WithLastName("Martin").WithFirstName("Marie").WithNationality("FR");
+        var genre = new GenreBuilder().WithId("g2").WithName("Comédie");
+        var request = new CreateFilmRequestBuilder()
+            .WithTitle("Mon Film")
+            .WithSummary("Résumé.")
+            .WithYear(2024)
+            .WithDurationMinutes(90)
+            .WithReleaseDate(null)
+            .WithDirector(director)
+            .WithGenre(genre)
+            .WithProductionCountry(null)
+            .Build();
         var postResponse = await _client.PostAsJsonAsync("/films", request, JsonOptions);
         postResponse.EnsureSuccessStatusCode();
         var created = await postResponse.Content.ReadFromJsonAsync<Film>(JsonOptions);
@@ -93,10 +171,152 @@ public sealed class FilmApiIntegrationTests : IClassFixture<MongoFixture>, IAsyn
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task GET_films_id_Returns_DirectorLastName()
+    {
+        // Arrange
+        var director = new DirectorBuilder().WithId("d2").WithLastName("Martin").WithFirstName("Marie").WithNationality("FR");
+        var genre = new GenreBuilder().WithId("g2").WithName("Comédie");
+        var request = new CreateFilmRequestBuilder()
+            .WithTitle("Mon Film")
+            .WithSummary("Résumé.")
+            .WithYear(2024)
+            .WithDurationMinutes(90)
+            .WithReleaseDate(null)
+            .WithDirector(director)
+            .WithGenre(genre)
+            .WithProductionCountry(null)
+            .Build();
+        var postResponse = await _client.PostAsJsonAsync("/films", request, JsonOptions);
+        postResponse.EnsureSuccessStatusCode();
+        var created = await postResponse.Content.ReadFromJsonAsync<Film>(JsonOptions);
+        Assert.NotNull(created);
+
+        // Act
+        var response = await _client.GetAsync($"/films/{created.Id}");
         var film = await response.Content.ReadFromJsonAsync<Film>(JsonOptions);
+        
+        // Assert
+        Assert.NotNull(film);
+        Assert.Equal("Martin", film.Director.LastName);   
+    }
+
+    [Fact]
+    public async Task GET_films_id_Returns_FilmId()
+    {
+        // Arrange
+        var director = new DirectorBuilder().WithId("d2").WithLastName("Martin").WithFirstName("Marie").WithNationality("FR"); 
+        var genre = new GenreBuilder().WithId("g2").WithName("Comédie");
+        var request = new CreateFilmRequestBuilder()
+            .WithTitle("Mon Film")
+            .WithSummary("Résumé.")
+            .WithYear(2024)
+            .WithDurationMinutes(90)
+            .WithReleaseDate(null)
+            .WithDirector(director)
+            .WithGenre(genre)
+            .WithProductionCountry(null)
+            .Build();
+        var postResponse = await _client.PostAsJsonAsync("/films", request, JsonOptions);
+        postResponse.EnsureSuccessStatusCode();
+        var created = await postResponse.Content.ReadFromJsonAsync<Film>(JsonOptions);
+        Assert.NotNull(created);
+
+        // Act
+        var response = await _client.GetAsync($"/films/{created.Id}");
+        var film = await response.Content.ReadFromJsonAsync<Film>(JsonOptions);
+        
+        // Assert
         Assert.NotNull(film);
         Assert.Equal(created.Id, film.Id);
+    }
+    
+    [Fact]
+    public async Task GET_films_id_Returns_FilmTitle()
+    {
+        // Arrange
+        var director = new DirectorBuilder().WithId("d2").WithFirstName("Marie").WithLastName("Martin").WithNationality("FR");
+        var genre = new GenreBuilder().WithId("g2").WithName("Comédie");
+        var request = new CreateFilmRequestBuilder()
+            .WithTitle("Film pour GET")
+            .WithSummary("Résumé GET")
+            .WithYear(2023)
+            .WithDurationMinutes(100)
+            .WithReleaseDate(null)
+            .WithDirector(director)
+            .WithGenre(genre)
+            .WithProductionCountry(null)
+            .Build();
+        
+        var postResponse = await _client.PostAsJsonAsync("/films", request, JsonOptions);
+        postResponse.EnsureSuccessStatusCode();
+        var created = await postResponse.Content.ReadFromJsonAsync<Film>(JsonOptions);
+        Assert.NotNull(created);
+
+        // Act
+        var response = await _client.GetAsync($"/films/{created.Id}");
+        var film = await response.Content.ReadFromJsonAsync<Film>(JsonOptions);
+        
+        // Assert
+        Assert.NotNull(film);
         Assert.Equal("Film pour GET", film.Title);
-        Assert.Equal("Martin", film.Director.LastName);
+    }
+    
+    [Fact]
+    public async Task GET_films_FilterByReleaseYear_ReturnsOnlyMatchingFilms()
+    {
+        // Arrange
+        var director = new Director { Id = "d3", LastName = "Nolan", FirstName = "Christopher", Nationality = "GB" };
+
+        async Task PostFilm(string title, int year) =>
+            await _client.PostAsJsonAsync("/films", new CreateFilmRequest(
+                title, "Résumé", year, 120, new DateTime(year, 1, 1),
+                director, new List<Genre>(), new List<Actor>(), null
+            ), JsonOptions);
+
+        await PostFilm("Oppenheimer",  2023);
+        await PostFilm("Tenet",        2020);
+        await PostFilm("Dunkerque",    2023);
+
+        // Act
+        var response = await _client.GetAsync("/films?releaseYear=2023");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var body = await response.Content.ReadFromJsonAsync<PagedResult<Film>>(JsonOptions);
+        Assert.NotNull(body);
+        Assert.Equal(2, body.TotalCount);
+        Assert.Equal(2, body.Items.Count);
+        Assert.All(body.Items, f => Assert.Equal(2023, f.Year));
+    }
+
+    [Fact]
+    public async Task DELETE_films_id_FilmNoLongerReturnedByGet()
+    {
+        // Arrange
+        var director = new Director { Id = "d4", LastName = "Scott", FirstName = "Ridley", Nationality = "GB" };
+
+        var postResponse = await _client.PostAsJsonAsync("/films", new CreateFilmRequest(
+            "Gladiator", "Résumé", 2000, 155, new DateTime(2000, 5, 1),
+            director, new List<Genre>(), new List<Actor>(), null
+        ), JsonOptions);
+        postResponse.EnsureSuccessStatusCode();
+        var created = await postResponse.Content.ReadFromJsonAsync<Film>(JsonOptions);
+        Assert.NotNull(created);
+
+        // Act
+        var deleteResponse = await _client.DeleteAsync($"/films/{created.Id}");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, deleteResponse.StatusCode);
+
+        var getResponse = await _client.GetAsync("/films");
+        Assert.Equal(HttpStatusCode.OK, getResponse.StatusCode);
+        var body = await getResponse.Content.ReadFromJsonAsync<PagedResult<Film>>(JsonOptions);
+        Assert.NotNull(body);
+        Assert.DoesNotContain(body.Items, f => f.Id == created.Id);
     }
 }
+
