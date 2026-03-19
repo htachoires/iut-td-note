@@ -14,6 +14,6 @@ _Collez ici une capture d’écran du dashboard Grafana (http://localhost:3000/d
 
 _Décrivez ce que vous constatez lors de l’exécution du test (pic de charge, latence, erreurs, dégradation, reprise, etc.)._
 
-- 
-- 
+- latence : 29.8s
+- erreurs : 60
 - 

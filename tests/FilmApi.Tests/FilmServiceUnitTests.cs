@@ -2,7 +2,6 @@ using FilmApi.Models;
 using FilmApi.Repositories;
 using FilmApi.Services;
 using NSubstitute;
-using Xunit;
 
 namespace FilmApi.Tests;
 
@@ -12,62 +11,75 @@ namespace FilmApi.Tests;
 public class FilmServiceUnitTests
 {
     [Fact]
-    public async Task CreateAsync_Calls_Repository_AddAsync_And_Returns_Film()
+    public async Task CreateAsync_Calls_Repository_AddAsync_And_Returns_Film_With_Correct_Id_Title_Year()
     {
+        // Arrange
         var substituteRepo = Substitute.For<IFilmRepository>();
-        var director = new Director { Id = "d1", LastName = "Villeneuve", FirstName = "Denis", Nationality = "CA", BirthDate = new DateTime(1967, 10, 3) };
-        var genre = new Genre { Id = "g1", Name = "Science-Fiction" };
-        var expectedFilm = new Film
-        {
-            Id = "film1",
-            Title = "Dune",
-            Summary = "Un jeune duc...",
-            Year = 2021,
-            DurationMinutes = 155,
-            ReleaseDate = new DateTime(2021, 9, 15),
-            Director = director,
-            Genres = new List<Genre> { genre },
-            Actors = new List<Actor>(),
-            ProductionCountry = new Country { Code = "US", Name = "États-Unis" }
-        };
+        var expectedFilm = new FilmBuilder()
+            .WithId("film1")
+            .WithTitle("Dune")
+            .WithYear(2021)
+            .Build();
+        
         substituteRepo
             .AddAsync(Arg.Any<Film>())
             .Returns(expectedFilm);
 
         var service = new FilmService(substituteRepo);
-
-        var request = new CreateFilmRequest(
-            Title: "Dune",
-            Summary: "Un jeune duc...",
-            Year: 2021,
-            DurationMinutes: 155,
-            ReleaseDate: new DateTime(2021, 9, 15),
-            Director: director,
-            Genres: new List<Genre> { genre },
-            Actors: new List<Actor>(),
-            ProductionCountry: new Country { Code = "US", Name = "États-Unis" }
-        );
+        var request = new CreateFilmRequestBuilder().Build();
+        
+        // Act
         var result = await service.CreateAsync(request);
 
+        // Assert
         Assert.Equal("film1", result.Id);
         Assert.Equal("Dune", result.Title);
         Assert.Equal(2021, result.Year);
+    }
+    
+    [Fact]
+    public async Task CreateAsync_Calls_Repository_AddAsync_And_Function_Called_Exactly_Once()
+    {
+        // Arrange
+        var substituteRepo = Substitute.For<IFilmRepository>();
+        var expectedFilm = new FilmBuilder()
+            .WithTitle("Dune")
+            .Build();
+        
+        substituteRepo
+            .AddAsync(Arg.Any<Film>())
+            .Returns(expectedFilm);
+        
+        var service = new FilmService(substituteRepo);
+        var request = new CreateFilmRequestBuilder().Build();
+        
+        // Act
+        await service.CreateAsync(request);
+
+        // Assert
         await substituteRepo
             .Received(1)
             .AddAsync(Arg.Is<Film>(f => f.Title == "Dune"));
     }
-
+    
     [Fact]
-    public async Task GetByIdAsync_Returns_Film_When_Exists()
+    public async Task GetByIdAsync_Returns_Film_When_Exists_And_Film_Has_Correct_Title_And_Correct_Director_LastName()
     {
+        // Arrange
         var substituteRepo = Substitute.For<IFilmRepository>();
-        var director = new Director { Id = "d2", LastName = "Nolan", FirstName = "Christopher", Nationality = "GB" };
-        var film = new Film { Id = "f2", Title = "Inception", Year = 2010, Director = director, Genres = new List<Genre>(), Actors = new List<Actor>() };
+        var film = new FilmBuilder()
+            .WithTitle("Inception")
+            .WithDirector(new DirectorBuilder().WithLastName("Nolan").Build())
+            .Build();
+        
         substituteRepo.GetByIdAsync("f2").Returns(film);
-
+        
         var service = new FilmService(substituteRepo);
+        
+        // Act
         var result = await service.GetByIdAsync("f2");
 
+        // Assert
         Assert.NotNull(result);
         Assert.Equal("Inception", result.Title);
         Assert.Equal("Nolan", result.Director.LastName);
@@ -76,12 +88,17 @@ public class FilmServiceUnitTests
     [Fact]
     public async Task DeleteAsync_Returns_True_When_Repository_Deletes()
     {
+        // Arrange
         var substituteRepo = Substitute.For<IFilmRepository>();
+        
         substituteRepo.DeleteByIdAsync("f1").Returns(true);
+        
         var service = new FilmService(substituteRepo);
 
+        // Act
         var result = await service.DeleteAsync("f1");
 
+        // Assert
         Assert.True(result);
         await substituteRepo.Received(1).DeleteByIdAsync("f1");
     }
@@ -89,12 +106,17 @@ public class FilmServiceUnitTests
     [Fact]
     public async Task DeleteAsync_Returns_False_When_Not_Found()
     {
+        // Arrange
         var substituteRepo = Substitute.For<IFilmRepository>();
+        
         substituteRepo.DeleteByIdAsync("missing").Returns(false);
+        
         var service = new FilmService(substituteRepo);
 
+        // Act
         var result = await service.DeleteAsync("missing");
 
+        // Assert
         Assert.False(result);
     }
 }
